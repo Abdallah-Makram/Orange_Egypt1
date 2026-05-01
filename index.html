@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#000000" />
+    <meta name="description" content="Orange Customer Service SR Portal" />
+    <title>Orange SR Portal</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- React and ReactDOM -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <!-- Babel Standalone for JSX transformation -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        const srData = [
+          { type: 'Orange Cash', sr: '11189', ar: 'تحديث بيانات المحفظة', en: 'Wallet Data Update' },
+          { type: 'Orange Cash', sr: '11221', ar: 'تحويل اموال من محفظة الى اخرى', en: 'Money Transfer between wallets' },
+          { type: 'Orange Cash', sr: '1134', ar: 'تحديث بيانات المحفظة', en: 'Wallet Data Update' },
+          { type: 'Orange Cash', sr: '421009', ar: 'مخالفات أورانج كاش', en: 'Orange Cash violations handling' },
+
+          { type: 'Offer', sr: '10901', ar: 'خصم بريمير', en: 'Premier discount' },
+          { type: 'Offer', sr: '10968', ar: 'عرض ترحيب', en: 'Welcome offer' },
+
+          { type: 'DSL', sr: '16058', ar: 'معرفة التكلفة المتبقية قبل الالغاء', en: 'Check remaining cost before cancellation' },
+          { type: 'DSL', sr: '5010', ar: 'تفعيل الاشتراك الجديد (Activation + Contract)', en: 'New Activation + Contract' },
+          { type: 'DSL', sr: '34009', ar: 'شكوي فاتورة عالية', en: 'High billing complaint' },
+          { type: 'DSL', sr: '39013', ar: 'فحص إمكانية الخط للإنترنت', en: 'Internet line eligibility check' },
+          { type: 'DSL', sr: '14032', ar: 'حجز خط ADSL جديد', en: 'New ADSL line booking' },
+          { type: 'DSL', sr: '10763', ar: 'خصم بريمير و ADSL', en: 'Premier & ADSL discount' },
+          { type: 'DSL', sr: '16604', ar: 'تغيير المنظمة لعميل مرشح', en: 'Change organization for candidate customer' },
+          { type: 'DSL', sr: '5011', ar: 'تفعيل اشتراك جديد + عقد (بديل)', en: 'New subscription activation + contract (alternative)' },
+          { type: 'DSL', sr: '16210', ar: 'تحديث بيانات العميل المرشح', en: 'Candidate customer data update' },
+          { type: 'DSL', sr: '5048', ar: 'شكوى سعات إضافية خاطئة', en: 'Incorrect extra charges complaint' },
+          { type: 'DSL', sr: '33120', ar: 'عدم تفعيل خصم العرض', en: 'Offer discount not applied' },
+          { type: 'DSL', sr: '33203', ar: 'عدم نزول العرض للعميل', en: 'Offer not applied to customer' },
+
+          { type: 'MIG', sr: '10706', ar: 'تحويل من prepaid إلى فاتورة', en: 'MIG Pre To Post' },
+          { type: 'MIG', sr: '10707', ar: 'تحويل من فاتورة إلى فاتورة', en: 'MIG POST TO POST' },
+          { type: 'MIG', sr: '10756', ar: 'تحويل من فاتورة إلى مسبق الدفع', en: 'Postpaid to Prepaid migration' },
+          { type: 'MIG', sr: '10740', ar: 'تحويل الخط من شركات إلى أفراد', en: 'Corporate to Individual migration' },
+          { type: 'MIG', sr: '10744', ar: 'التحويل إلى بريمير + Home 4G', en: 'Upgrade to Premier + Home 4G' },
+          { type: 'MIG', sr: '10764', ar: 'تحويل نظام بريمير إلى أنظمة أخرى', en: 'Premier system migration' },
+          { type: 'MIG', sr: '10704', ar: 'تحويل من نظام مسبق الدفع', en: 'Migration from prepaid system' },
+          { type: 'MIG', sr: '10722', ar: 'تحويل من نظام ستار كريدت', en: 'Migration from Star Credit system' },
+          { type: 'MIG', sr: '10765', ar: 'بريمير + ADSL جديد', en: 'Premier + New ADSL setup' },
+          { type: 'MIG', sr: '10761', ar: 'بريمير + ADSL موجود بالفعل', en: 'Premier + existing ADSL integration' },
+
+          { type: 'System', sr: '1030', ar: 'حجز إعادة التخصيص', en: 'Reallocation booking' },
+          { type: 'System', sr: '10841', ar: 'تنفيذ إعادة التخصيص', en: 'Reallocation execution' },
+          { type: 'System', sr: '32019', ar: 'ربط IVR', en: 'IVR link' },
+          { type: 'System', sr: '10502', ar: 'دمج خطوط في نفس الحساب', en: 'Merge lines in same account' },
+
+          { type: 'Security', sr: '1114', ar: 'القائمة السوداء', en: 'Black List' },
+
+          { type: 'Activation', sr: '10801', ar: 'تفعيل خط جديد / اكونت Cop', en: 'New Line Activation' },
+          { type: 'Activation', sr: '10692', ar: 'تحديث بيانات الخط للمصريين', en: 'Data Update for Egyptians' },
+          { type: 'Activation', sr: '10693', ar: 'تحديث بيانات الخط للاجانب', en: 'Data Update for Foreigners' },
+          { type: 'Activation', sr: '11507', ar: 'تفعيل خط جديد', en: 'New Line Activation' },
+          { type: 'Activation', sr: '10811', ar: 'تفعيل خط جديد للأجانب', en: 'Activation for Foreigners' },
+          { type: 'Activation', sr: '10831', ar: 'تعديل المرفقات', en: 'Attachment modification' },
+          { type: 'Activation', sr: '421010', ar: 'كود خاص بخطوط SR 10', en: 'Special SR 10 code' },
+          { type: 'Activation', sr: '11527', ar: 'تفعيل خصم كارت الخدمات المتكاملة', en: 'Integrated services card discount activation' },
+          { type: 'Activation', sr: '10822', ar: 'تفعيل ملحق للمفوض', en: 'Activate Cop extension' },
+          { type: 'Activation', sr: '10601', ar: 'إضافة مفوض', en: 'Add Cop agent' },
+          { type: 'Activation', sr: '10610', ar: 'إلغاء مفوض', en: 'Remove Cop agent' },
+
+          { type: 'Complaint Handling', sr: '30902', ar: 'شكوى الفاتورة والشحن', en: 'Billing & Charging Fault' },
+          { type: 'Complaint Handling', sr: '31014', ar: 'شكوى عدم وجود تغطية في المنطقة', en: 'No signal complaint' },
+          { type: 'Complaint Handling', sr: '31335', ar: 'عدم القدرة على إجراء أو استقبال مكالمات', en: 'Inbound/Outbound call issues' },
+          { type: 'Complaint Handling', sr: '30605', ar: 'شكوى من تعامل أو معلومات الفرع الخاطئة', en: 'Branch service/info complaint' },
+          { type: 'Complaint Handling', sr: '37', ar: 'مشكلة في استخدام التطبيق', en: 'Application Issue' },
+          { type: 'Complaint Handling', sr: '31241', ar: 'مشكلة في العرض', en: 'Fault for offer' },
+          { type: 'Complaint Handling', sr: '421011', ar: 'تعديل الحساب لفريق المبيعات', en: 'Account modification for sales team' },
+          { type: 'Complaint Handling', sr: '30252', ar: 'مشكلة في الفواتير', en: 'Billing issue' },
+          { type: 'Complaint Handling', sr: '30218', ar: 'مشكلة في الفواتير', en: 'Billing issue' },
+          { type: 'Complaint Handling', sr: '31502', ar: 'مشكلة في الخدمات المضافة', en: 'VAS service issue' },
+          { type: 'Complaint Handling', sr: '11517', ar: 'مشكلة في الرصيد', en: 'Credit issue' },
+          { type: 'Complaint Handling', sr: '11102', ar: 'إضافة خدمات (مكالمات ترويجية)', en: 'Add promotional services' },
+          { type: 'Complaint Handling', sr: '30247', ar: 'تمديد 65 دقيقة مقابل 10 جنيه', en: '65 minutes extension for 10 EGP complaint' },
+          { type: 'Complaint Handling', sr: '31708', ar: 'مشكلة في عرض MNP أو عدم نزوله', en: 'MNP offer not applied issue' },
+          { type: 'Complaint Handling', sr: '31328', ar: 'الباقة غير موجودة على النظام', en: 'Bucket not found on system (Siebel)' },
+          { type: 'Complaint Handling', sr: '31319', ar: 'لا يستطيع تجديد الباقة', en: 'Cannot renew bundle' },
+          { type: 'Complaint Handling', sr: '30380', ar: 'خطوط الشركات المسجلة بالبطاقة', en: 'Corporate lines registered on ID card' },
+
+          { type: 'Service', sr: '12201', ar: 'إضافة خدمات (تجوال / دولي)', en: 'Add services roaming/international' },
+          { type: 'Service', sr: '12246', ar: 'إلغاء خدمات (تجوال / دولي)', en: 'Remove services roaming/international' },
+
+          { type: 'Survey', sr: '20907', ar: 'استبيان الفروع', en: 'Shops survey' },
+
+          { type: 'Termination', sr: '50113', ar: 'إنهاء خط البيانات', en: 'Data Line Termination' },
+
+          { type: 'MNP', sr: '421002', ar: 'طلب نقل الرقم', en: 'MNP Request' },
+          { type: 'MNP', sr: '421003', ar: 'إلغاء نقل الرقم', en: 'Cancel MNP' },
+          { type: 'MNP', sr: '421004', ar: 'عرض MNP فواتير', en: 'MNP post offer' },
+
+          { type: 'Wallet', sr: '11221', ar: 'تحويل أموال بين المحافظ', en: 'Wallet transfer' },
+
+          { type: 'Ownership', sr: '11536', ar: 'نقل ملكية', en: 'Ownership transfer' }
+        ];
+
+        const categories = ['All', 'DSL', 'Activation', 'MIG', 'Complaint Handling', 'Orange Cash', 'Termination', 'MNP', 'Offer', 'System', 'Security', 'Service', 'Survey', 'Wallet', 'Ownership'];
+
+        function App() {
+          const [language, setLanguage] = useState('en');
+          const [searchTerm, setSearchTerm] = useState('');
+          const [selectedCategory, setSelectedCategory] = useState('All');
+          const [copiedId, setCopiedId] = useState(null);
+          const [darkMode, setDarkMode] = useState(() => {
+            const savedTheme = localStorage.getItem('theme');
+            return savedTheme === 'dark';
+          });
+
+          const translations = {
+            en: {
+              title: 'Orange SR Portal',
+              search: 'Search SR numbers...',
+              categories: 'Categories',
+              srNumber: 'SR Number',
+              description: 'Description',
+              category: 'Category',
+              copy: 'Copy',
+              copied: 'Copied!'
+            },
+            ar: {
+              title: 'بوابة طلبات خدمة أورانج',
+              search: 'ابحث عن رقم الطلب...',
+              categories: 'الفئات',
+              srNumber: 'رقم الطلب',
+              description: 'الوصف',
+              category: 'الفئة',
+              copy: 'نسخ',
+              copied: 'تم النسخ!'
+            }
+          };
+
+          const t = translations[language];
+
+          const filteredData = srData.filter(item => {
+            const matchesSearch = searchTerm === '' || 
+              item.sr.toLowerCase().includes(searchTerm.toLowerCase()) ||
+              item.ar.toLowerCase().includes(searchTerm.toLowerCase()) ||
+              item.en.toLowerCase().includes(searchTerm.toLowerCase()) ||
+              item.type.toLowerCase().includes(searchTerm.toLowerCase());
+            
+            const matchesCategory = selectedCategory === 'All' || item.type === selectedCategory;
+            
+            return matchesSearch && matchesCategory;
+          });
+
+          const copyToClipboard = (srNumber, id) => {
+            navigator.clipboard.writeText(srNumber);
+            setCopiedId(id);
+            setTimeout(() => setCopiedId(null), 2000);
+          };
+
+          useEffect(() => {
+            document.documentElement.dir = language === 'ar' ? 'rtl' : 'ltr';
+            document.documentElement.lang = language;
+          }, [language]);
+
+          useEffect(() => {
+            localStorage.setItem('theme', darkMode ? 'dark' : 'light');
+            document.documentElement.classList.toggle('dark', darkMode);
+          }, [darkMode]);
+
+          const toggleTheme = () => {
+            setDarkMode(!darkMode);
+          };
+
+          return (
+            <div className={`min-h-screen transition-colors duration-300 ${darkMode ? 'bg-gray-900' : 'bg-gray-50'}`} dir={language === 'ar' ? 'rtl' : 'ltr'}>
+              {/* Header */}
+              <header className={`shadow-sm border-b transition-colors duration-300 ${darkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'}`}>
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                  <div className="flex justify-between items-center h-16">
+                    <h1 className={`text-2xl font-bold transition-colors duration-300 ${darkMode ? 'text-white' : 'text-black'}`} style={{ color: '#FF6600' }}>
+                      {t.title}
+                    </h1>
+                    <div className="flex items-center gap-3">
+                      <button
+                        onClick={toggleTheme}
+                        className="p-2 rounded-lg border-2 border-orange-500 text-orange-500 hover:bg-orange-500 hover:text-white transition-colors duration-200"
+                        aria-label="Toggle theme"
+                      >
+                        {darkMode ? '☀️' : '🌙'}
+                      </button>
+                      <button
+                        onClick={() => setLanguage(language === 'en' ? 'ar' : 'en')}
+                        className="px-4 py-2 rounded-lg border-2 border-orange-500 text-orange-500 hover:bg-orange-500 hover:text-white transition-colors duration-200 font-medium"
+                      >
+                        {language === 'en' ? 'AR' : 'EN'}
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </header>
+
+              <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+                {/* Search Bar */}
+                <div className="mb-8">
+                  <input
+                    type="text"
+                    placeholder={t.search}
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                    className={`w-full px-4 py-3 rounded-lg border focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent transition-colors duration-300 ${
+                      darkMode 
+                        ? 'bg-gray-800 border-gray-600 text-white placeholder-gray-400' 
+                        : 'bg-white border-gray-300 text-black placeholder-gray-500'
+                    }`}
+                    style={{ textAlign: language === 'ar' ? 'right' : 'left' }}
+                  />
+                </div>
+
+                {/* Categories */}
+                <div className="mb-8">
+                  <h2 className={`text-lg font-semibold mb-4 transition-colors duration-300 ${darkMode ? 'text-gray-300' : 'text-gray-700'}`}>{t.categories}</h2>
+                  <div className="flex flex-wrap gap-2">
+                    {categories.map(category => (
+                      <button
+                        key={category}
+                        onClick={() => setSelectedCategory(category)}
+                        className={`px-4 py-2 rounded-lg font-medium transition-all duration-200 ${
+                          selectedCategory === category
+                            ? 'bg-orange-500 text-white shadow-md'
+                            : darkMode 
+                              ? 'bg-gray-800 text-gray-300 border border-gray-600 hover:bg-gray-700'
+                              : 'bg-white text-gray-700 border border-gray-300 hover:bg-gray-50'
+                        }`}
+                      >
+                        {category}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* SR Results */}
+                <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                  {filteredData.map(item => (
+                    <div
+                      key={item.sr}
+                      className={`rounded-lg shadow-sm border p-6 hover:shadow-md transition-all duration-200 ${
+                        darkMode 
+                          ? 'bg-gray-800 border-gray-700' 
+                          : 'bg-white border-gray-200'
+                      }`}
+                    >
+                      <div className="flex justify-between items-start mb-3">
+                        <h3 className={`text-xl font-bold transition-colors duration-300 ${darkMode ? 'text-white' : 'text-black'}`}>{item.sr}</h3>
+                        <span className="px-2 py-1 text-xs font-medium bg-orange-100 text-orange-800 rounded">
+                          {item.type}
+                        </span>
+                      </div>
+                      <p className={`mb-4 transition-colors duration-300 ${darkMode ? 'text-gray-300' : 'text-gray-600'}`} style={{ textAlign: language === 'ar' ? 'right' : 'left' }}>
+                        {language === 'ar' ? item.ar : item.en}
+                      </p>
+                      <button
+                        onClick={() => copyToClipboard(item.sr, item.sr)}
+                        className={`w-full py-2 px-4 rounded-lg font-medium transition-all duration-200 ${
+                          copiedId === item.sr
+                            ? 'bg-green-500 text-white'
+                            : darkMode 
+                              ? 'bg-gray-700 text-white hover:bg-gray-600'
+                              : 'bg-black text-white hover:bg-gray-800'
+                        }`}
+                      >
+                        {copiedId === item.sr ? t.copied : t.copy}
+                      </button>
+                    </div>
+                  ))}
+                </div>
+
+                {filteredData.length === 0 && (
+                  <div className="text-center py-12">
+                    <p className={`text-lg transition-colors duration-300 ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>No results found</p>
+                  </div>
+                )}
+              </main>
+
+              {/* Footer */}
+              <footer className={`border-t mt-auto transition-colors duration-300 ${darkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'}`}>
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+                  <p className={`text-center text-sm transition-colors duration-300 ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>
+                    Developed by Abdallah Makram
+                  </p>
+                  <p className={`text-center text-xs transition-colors duration-300 mt-1 ${darkMode ? 'text-gray-500' : 'text-gray-400'}`}>
+                    FR Omrania
+                  </p>
+                </div>
+              </footer>
+            </div>
+          );
+        }
+
+        // Render the app
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
